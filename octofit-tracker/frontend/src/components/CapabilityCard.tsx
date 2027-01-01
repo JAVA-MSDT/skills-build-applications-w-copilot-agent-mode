@@ -1,11 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props<T> = {
   title: string;
   description: string;
-  path: string;
-  collectionKey: string;
+  load: () => Promise<T[]>;
   emptyMessage: string;
   renderItem: (item: T) => ReactNode;
 };
@@ -13,8 +11,7 @@ type Props<T> = {
 export function CapabilityCard<T>({
   title,
   description,
-  path,
-  collectionKey,
+  load,
   emptyMessage,
   renderItem,
 }: Props<T>) {
@@ -25,9 +22,8 @@ export function CapabilityCard<T>({
   useEffect(() => {
     let active = true;
     setStatus('loading');
-    getJson<Record<string, T[]>>(path)
-      .then((response) => {
-        const results = response[collectionKey];
+    load()
+      .then((results) => {
         if (!Array.isArray(results)) throw new Error(`The ${title.toLowerCase()} response was invalid`);
         if (active) {
           setItems(results);
@@ -44,7 +40,7 @@ export function CapabilityCard<T>({
     return () => {
       active = false;
     };
-  }, [collectionKey, path, title]);
+  }, [load, title]);
 
   return (
     <section className="card h-100">
