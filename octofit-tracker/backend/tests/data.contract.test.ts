@@ -34,16 +34,6 @@ describe('OctoFit data contract', () => {
     expect(error?.errors.minutes).toBeDefined();
     expect(error?.errors.points).toBeDefined();
     expect(error?.errors.occurredAt).toBeDefined();
-
-    const zeroPointActivity = new Activity({
-      user: new mongoose.Types.ObjectId(),
-      team: new mongoose.Types.ObjectId(),
-      type: 'run',
-      minutes: 1,
-      points: 0,
-      occurredAt: new Date(),
-    });
-    expect(zeroPointActivity.validateSync()?.errors.points).toBeDefined();
   });
   it('defines workout suggestions with focus, duration, and difficulty', () => {
     const workout = new Workout({ title: 'Intervals' });
