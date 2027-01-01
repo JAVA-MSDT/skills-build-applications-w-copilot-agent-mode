@@ -25,10 +25,10 @@ describe('OctoFit presentation contract', () => {
     vi.restoreAllMocks();
     vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.includes('/api/activities')) return new Response(JSON.stringify({ activities: [{ type: 'run', minutes: 30, points: 30 }] }), { status: 200 });
-      if (url.includes('/api/teams')) return new Response(JSON.stringify({ teams: [{ name: 'Octocats', members: ['Mona'] }] }), { status: 200 });
+      if (url.includes('/api/activities')) return new Response(JSON.stringify({ activities: [{ type: 'run', minutes: 30, points: 30, user: 'mona-id', team: 'octocats-id', occurredAt: '2026-01-10T12:00:00.000Z' }] }), { status: 200 });
+      if (url.includes('/api/teams')) return new Response(JSON.stringify({ teams: [{ name: 'Octocats', mascot: 'Mona', members: ['mona-id'] }] }), { status: 200 });
       if (url.includes('/api/leaderboard')) return new Response(JSON.stringify({ leaderboard: [{ teamName: 'Octocats', totalPoints: 90, rank: 1 }] }), { status: 200 });
-      if (/\/api\/workouts\/suggestions\/mona(%40|@)example\.com$/.test(url)) return new Response(JSON.stringify({ suggestions: [{ title: 'Intervals', reason: 'Build endurance' }] }), { status: 200 });
+      if (/\/api\/workouts\/suggestions\/mona(%40|@)example\.com$/.test(url)) return new Response(JSON.stringify({ suggestions: [{ title: 'Intervals', focus: 'endurance', minutes: 30, difficulty: 'moderate', reason: 'Build endurance from recent running activity' }] }), { status: 200 });
       return new Response(JSON.stringify({ message: 'Not found' }), { status: 404 });
     }));
   });
@@ -36,18 +36,20 @@ describe('OctoFit presentation contract', () => {
   it('renders activity data from the API', async () => {
     renderRoute('/activities');
     expect(screen.getByRole('heading', { name: /activities/i })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByText(/run/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/run · 30 min · 30 points/i)).toBeInTheDocument());
   });
 
   it('renders teams, leaderboard, and workout suggestions with accessible content', async () => {
     const teams = renderRoute('/teams');
-    await waitFor(() => expect(screen.getByText(/Octocats/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Octocats · Mona · 1 member/)).toBeInTheDocument());
     teams.unmount();
     const leaderboard = renderRoute('/leaderboard');
-    await waitFor(() => expect(screen.getByText(/90/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/#1 Octocats · 90 points/)).toBeInTheDocument());
     leaderboard.unmount();
     renderRoute('/workouts');
     await waitFor(() => expect(screen.getByText(/Intervals/)).toBeInTheDocument());
+    expect(screen.getByText(/endurance · 30 min · moderate/)).toBeInTheDocument();
+    expect(screen.getByText(/Build endurance from recent running activity/)).toBeInTheDocument();
   });
 
   it('requests workout suggestions for a specific user', async () => {
