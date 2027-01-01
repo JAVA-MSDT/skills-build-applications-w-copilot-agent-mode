@@ -21,6 +21,7 @@ function isRecord(input: unknown): input is Record<string, unknown> {
   return typeof input === 'object' && input !== null && !Array.isArray(input);
 }
 
+// Reject malformed IDs before they reach Mongoose queries and trigger cast errors.
 function isObjectId(input: unknown): input is string {
   return typeof input === 'string' && /^[\da-f]{24}$/i.test(input);
 }
